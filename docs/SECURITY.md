@@ -30,4 +30,5 @@ Before production deployment, perform an independent security review and verify:
 - Audit retention and access controls.
 - Dashboard origin and session protections.
 - FiveM stub verification, decay of cached sessions, and failure behavior.
+- A live FiveM server smoke test with the included loader resource; automated tests do not replace that check.
 - Incident response for revoked licenses and compromised signing keys.

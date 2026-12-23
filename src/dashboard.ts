@@ -37,6 +37,15 @@ export function dashboardHtml(): string {
       <button id="logout">Sign out</button>
     </section>
     <section>
+      <h2>Upload FiveM resource ZIP</h2>
+      <form id="resource-form">
+        <label>Resource name <input id="resource-name" required></label>
+        <label>Resource ZIP <input id="resource-file" type="file" accept=".zip,application/zip" required></label>
+        <label>Chunk size <input id="resource-chunk-size" type="number" min="64" max="4096" value="512"></label>
+        <button type="submit">Upload resource</button>
+      </form>
+    </section>
+    <section>
       <h2>Create product</h2>
       <form id="product-form">
         <label>Name <input id="product-name" required></label>
@@ -197,6 +206,27 @@ export function dashboardHtml(): string {
   byId("logout").addEventListener("click", async () => {
     await api("/api/admin/logout", { method: "POST" });
     showLogin();
+  });
+
+  byId("resource-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const file = byId("resource-file").files[0];
+    if (!file) {
+      message("Choose a resource ZIP file");
+      return;
+    }
+    try {
+      const name = encodeURIComponent(byId("resource-name").value);
+      const chunkSize = Number(byId("resource-chunk-size").value);
+      await api("/api/admin/products/upload?name=" + name + "&chunkSize=" + chunkSize, {
+        method: "POST",
+        headers: { "content-type": "application/zip" },
+        body: file
+      });
+      event.target.reset();
+      message("Resource uploaded");
+      await loadProducts();
+    } catch (error) { message(error.message); }
   });
 
   byId("product-form").addEventListener("submit", async (event) => {

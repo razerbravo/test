@@ -9,6 +9,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "keys:generate": "bun run scripts/generate-keys.ts",
+    "manifest:render": "bun run scripts/render-manifest.ts",
     "check": "bun run typecheck && bun test",
     "deploy": "wrangler deploy"
   },
@@ -16,5 +17,8 @@
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
   }
 }

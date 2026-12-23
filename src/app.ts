@@ -1,6 +1,7 @@
 import { bytesToBase64Url, isPublicKeyEntry, publicJwkFromPrivate, randomBytes, randomId, timingSafeEqual } from "./crypto.ts";
 import { dashboardHtml } from "./dashboard.ts";
 import { createClientPackage, encryptProductPayload } from "./payload.ts";
+import { parseResourceZip } from "./resource.ts";
 import { signToken, verifyToken } from "./tokens.ts";
 import type { AdminSession, Env, Jwk, LicenseClaims, LicenseRecord, LicenseToken, Product, ProductSummary, PublicKeyEntry, RiskEvent, SessionClaims, SessionRecord, SessionTicket, SignedToken, Store } from "./types.ts";
 
@@ -156,6 +157,19 @@ function productSummary(product: Product): ProductSummary {
   return { id: product.id, name: product.name, chunkSize: product.chunkSize, createdAt: product.createdAt };
 }
 
+async function storeProduct(store: Store, input: { name: string; serverPayload: string; clientPayload: string; chunkSize: number }): Promise<Product> {
+  const product: Product = {
+    id: `prod_${randomId()}`,
+    name: input.name,
+    serverPayload: input.serverPayload,
+    clientPayload: input.clientPayload,
+    chunkSize: input.chunkSize,
+    createdAt: nowIso()
+  };
+  await store.set(productKey(product.id), product);
+  return product;
+}
+
 async function sessionsForLicense(store: Store, licenseId: string): Promise<SessionRecord[]> {
   const ids = await store.list<string>(`licenseSessionIndex:${licenseId}:`);
   const sessions = await Promise.all(ids.map((id) => store.get<SessionRecord>(sessionKey(id))));
@@ -258,15 +272,38 @@ export function createApp(env: Env, store: Store) {
 
         if (method === "POST" && path === "/api/admin/products") {
           const body = await readJson(request);
-          const product: Product = {
-            id: `prod_${randomId()}`,
+          const product = await storeProduct(store, {
             name: requiredString(body, "name", 100),
             serverPayload: requiredString(body, "serverPayload", 1_000_000),
             clientPayload: requiredString(body, "clientPayload", 1_000_000),
-            chunkSize: optionalNumber(body, "chunkSize", 64, 4096, defaultChunkSize(env)),
-            createdAt: nowIso()
-          };
-          await store.set(productKey(product.id), product);
+            chunkSize: optionalNumber(body, "chunkSize", 64, 4096, defaultChunkSize(env))
+          });
+          return json({ product: productSummary(product) }, { status: 201 });
+        }
+
+        if (method === "POST" && path === "/api/admin/products/upload") {
+          const name = url.searchParams.get("name")?.trim() || "Uploaded resource";
+          if (name.length > 100) throw new HttpError(400, "invalid_field", "Resource name exceeds 100 characters.");
+          const chunkSizeParam = url.searchParams.get("chunkSize");
+          const chunkSize = chunkSizeParam === null ? defaultChunkSize(env) : Number(chunkSizeParam);
+          if (!Number.isInteger(chunkSize) || chunkSize < 64 || chunkSize > 4096) {
+            throw new HttpError(400, "invalid_field", "chunkSize must be an integer between 64 and 4096.");
+          }
+          let buffer: ArrayBuffer;
+          try {
+            buffer = await request.arrayBuffer();
+          } catch {
+            throw new HttpError(400, "invalid_resource", "Could not read the resource archive.");
+          }
+          if (buffer.byteLength === 0) throw new HttpError(400, "invalid_resource", "Resource archive is empty.");
+          if (buffer.byteLength > 5_000_000) throw new HttpError(413, "resource_too_large", "Resource archive exceeds 5 MB.");
+          let payloads: { serverPayload: string; clientPayload: string };
+          try {
+            payloads = parseResourceZip(buffer);
+          } catch {
+            throw new HttpError(400, "invalid_resource", "ZIP must contain one fxmanifest.lua and exactly one server_script and one client_script.");
+          }
+          const product = await storeProduct(store, { name, ...payloads, chunkSize });
           return json({ product: productSummary(product) }, { status: 201 });
         }
 
