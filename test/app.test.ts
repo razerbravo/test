@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { strToU8, zipSync } from "fflate";
 import { createApp } from "../src/app.ts";
 import { generateSigningKeys } from "../src/crypto.ts";
 import { decryptProductPayload } from "../src/payload.ts";
@@ -111,6 +112,29 @@ describe("auth dashboard API", () => {
     const clientClaims = await verifyToken(clientBody.package, fixture.publicKeys);
     expect(clientClaims.payload).toBe("client π code");
     expect(JSON.stringify(clientBody)).not.toContain(session.sessionSecret);
+  });
+
+  test("uploads a FiveM resource ZIP and delivers its server payload", async () => {
+    const fixture = await createFixture();
+    const archive = zipSync({
+      "fxmanifest.lua": strToU8("fx_version 'cerulean'\nserver_script 'server/main.js'\nclient_script 'client.lua'"),
+      "server/main.js": strToU8("globalThis.__uploadedServer = true;"),
+      "client.lua": strToU8("print('uploaded client')")
+    });
+    const upload = await call(fixture.app, "/api/admin/products/upload?name=Uploaded&chunkSize=64", {
+      method: "POST",
+      headers: { cookie: fixture.cookie, "content-type": "application/zip" },
+      body: archive
+    });
+    expect(upload.status).toBe(201);
+    const uploaded = await upload.json() as { product: ProductSummary };
+    const licenseResponse = await call(fixture.app, "/api/admin/licenses", post({ productId: uploaded.product.id, expiresInDays: 30 }, fixture.cookie));
+    expect(licenseResponse.status).toBe(201);
+    const licenseBody = await licenseResponse.json() as { token: LicenseToken };
+    const sessionResponse = await call(fixture.app, "/api/v1/sessions", post({ token: licenseBody.token }));
+    expect(sessionResponse.status).toBe(201);
+    const session = await sessionResponse.json() as { sessionSecret: string; payload: import("../src/types.ts").PayloadPackage };
+    expect(await decryptProductPayload(session.payload, session.sessionSecret, fixture.publicKeys)).toBe("globalThis.__uploadedServer = true;");
   });
 
   test("revocation invalidates existing and new sessions", async () => {

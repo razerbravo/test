@@ -8,6 +8,8 @@ TypeScript reference implementation of a FiveM script licensing service with an 
 - Cloudflare Workers for edge deployment.
 - Web Crypto for ECDSA P-256 signatures, HKDF key derivation, and AES-GCM payload encryption.
 - SQLite through `bun:sqlite` locally and D1 through the Workers adapter.
+- ZIP resource upload through `fflate`.
+- A FiveM loader resource in `fivem-resource/` with a JavaScript server stub and Lua client loader.
 
 ## Security model
 
@@ -27,6 +29,17 @@ bun run dev
 ```
 
 The dashboard is available at `http://localhost:8787`. The key-generation command writes `keys/private.json` and `keys/public.json` with restrictive permissions. The `keys/` directory is gitignored. Do not print or commit private keys.
+
+## FiveM resource usage
+
+1. Start the auth service locally.
+2. In the dashboard, upload a ZIP containing your FiveM resource. The archive must contain exactly one `fxmanifest.lua`, one `server_script`, and one `client_script`. A root manifest or a single containing folder is supported.
+3. Issue a license for the uploaded product and copy the license token.
+4. Copy `fivem-resource/` into your FiveM server resources.
+5. Edit `fivem-resource/fxmanifest.lua` and replace `auth_url`, `license_token`, `public_keys_json`, `instance_id`, and `ip_hint` with your values. For a local server, `auth_url` can be `http://127.0.0.1:8787`.
+6. Start the FiveM server with the loader resource enabled.
+
+The reference stub expects the uploaded `server_script` to be JavaScript and the uploaded `client_script` to be Lua. The server stub uses Node-compatible crypto and HTTP APIs. Automated tests cover ZIP parsing, API delivery, stub signature verification, decryption, and payload execution, but a live FiveM server smoke test is still required.
 
 ## Tests
 
@@ -64,6 +77,7 @@ bun run deploy
 - `POST /api/admin/logout`
 - `GET /api/admin/me`
 - `POST /api/admin/products`
+- `POST /api/admin/products/upload?name=...&chunkSize=...`
 - `GET /api/admin/products`
 - `POST /api/admin/licenses`
 - `GET /api/admin/licenses`
@@ -78,4 +92,4 @@ Administrator routes require the `admin_session` HttpOnly cookie created at logi
 
 ## Production checklist
 
-This is a reference implementation, not an audited production service. Before production use, complete a security review, add deployment-specific rate limiting and abuse controls, configure persistent backups and retention, review transactional behavior under concurrency, and test the complete FiveM stub integration. See [docs/SECURITY.md](docs/SECURITY.md).
+This is a reference implementation, not an audited production service. Before production use, complete a security review, add deployment-specific rate limiting and abuse controls, configure persistent backups and retention, review transactional behavior under concurrency, and run a live FiveM server smoke test. See [docs/SECURITY.md](docs/SECURITY.md).
