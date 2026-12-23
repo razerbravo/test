@@ -9,6 +9,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "keys:generate": "bun run scripts/generate-keys.ts",
+    "manifest:render": "bun run scripts/render-manifest.ts",
     "check": "bun run typecheck && bun test",
     "deploy": "wrangler deploy"
   },

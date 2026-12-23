@@ -28,6 +28,20 @@ bun run dev
 
 The dashboard is available at `http://localhost:8787`. The key-generation command writes `keys/private.json` and `keys/public.json` with restrictive permissions. The `keys/` directory is gitignored. Do not print or commit private keys.
 
+## Rendering a manifest
+
+```bash
+bun run manifest:render \
+  --auth-url https://auth.razerbravo.test \
+  --license-token-file /path/to/license-token.json \
+  --public-keys-file keys/public.json \
+  --instance-id server-01 \
+  --ip-hint 192.0.2.10 \
+  --output fxmanifest.lua
+```
+
+The renderer verifies the license signature before writing the manifest. The token-containing manifest is written with owner-only permissions and should not be committed.
+
 ## Tests
 
 ```bash
