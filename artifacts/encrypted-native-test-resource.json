@@ -1,0 +1,69 @@
+{
+  "format": "razerbravo-encrypted-resource-v1",
+  "productId": "prod_4aHQS4EzRWwa52L6_EEZ9X-C",
+  "sessionId": "ses_JsJ9mrq8IElJOkV2ryDImQAi",
+  "payload": {
+    "payload": {
+      "productId": "prod_4aHQS4EzRWwa52L6_EEZ9X-C",
+      "sessionId": "ses_JsJ9mrq8IElJOkV2ryDImQAi",
+      "chunkCount": 9,
+      "chunks": [
+        {
+          "index": 0,
+          "iv": "OL17TxewmCsv4bW7",
+          "data": "yUBvOtM9cjzUAKjQAWA548BVr0ISHNLgS5DT6LOcOgGzkZEmKsNA3YQ8R1wNLSbC_jvq0Wayazzl3hI_iNt0f-vg9lhhXqjYrCs9boHktX0"
+        },
+        {
+          "index": 1,
+          "iv": "XkDw7HHIU-9G7qrj",
+          "data": "sSfmfPYIPw94QX57laC1Wpi2I34P5fJS3nsx3083chtVTZa_TtIGWP0qb0XesI3SSJ2c4sCF3fERh7BEn9GSkRLA7BRKfcWy2-_nOyi5JoI"
+        },
+        {
+          "index": 2,
+          "iv": "t_8wPhyg04AktJ_K",
+          "data": "lHWrHvY5FTIZAcrlr1VmMPNw1Yu-hQvYvzeg52zI6L9pR7941kliEb0necsHl5oR9fiHNZQlDX3GhRfWsE88Mv8GXWCeWbaW7UgKdEwGi5k"
+        },
+        {
+          "index": 3,
+          "iv": "P24yqJaTnYLyAMGK",
+          "data": "VmB2k2MbdsD-p1hO76stjh7tDJGCtrOI1W-oMLZS1hqrHJiPklsR7RVM7CwXptFh-eNzUT8j7wKnCkQeW7ht2BNYgLjm3r-jRidhd4FpyFU"
+        },
+        {
+          "index": 4,
+          "iv": "WEAhjnSBzxSAAM7T",
+          "data": "JODsYbJu73rGJ4fZ62gs-okqFhqWxe-MOjmvam3R0KD1EH01dK4rohQxoTk9oUj37sQox3aoZpqev2aAkVrCMPCB3_cAwz-zDLCA5esgN1U"
+        },
+        {
+          "index": 5,
+          "iv": "IBqYjUw4YxeO5CR3",
+          "data": "abTjYhSvJU9LWNP-6Ub4uIfA_7JCVSTg5HTbH5y81brbdasZtw8BUj4E1aA2ONutAc81kDaNi7jj0TvDys8zvyKjrGPJeTSnpfw1SH8Cuog"
+        },
+        {
+          "index": 6,
+          "iv": "PARBTCJ5zG_WdPr_",
+          "data": "02eDOcyLvj_ZmvT0eglGjgVGuhvGsf0kHQhOhb0PpqUqwCZ3mOPL6ySeV5mvt0lnZi1GrlMwcbO2siQX22HNxslqBNLvjl5Fe65vAFWldnQ"
+        },
+        {
+          "index": 7,
+          "iv": "MpQNHanhoRp7HpO5",
+          "data": "Ha72dySWMBI1SPXcRuLv-NvpAn-A2nB15W6hIaussd1uop0exXiRevbS2ngk8ubV6wDUJgY4Kv6mQBYZC7R0GaT2m5GhkLGbvXpliMjvjWk"
+        },
+        {
+          "index": 8,
+          "iv": "iSIlYfwfrkroa5ML",
+          "data": "pu4y2OtypL0wzco6R_r_h8z4k8n09853Hg0zwadUc_8JIcEmvlsrbB7eE7r9kGG3iaimYA"
+        }
+      ]
+    },
+    "kid": "5d2a515f-9fab-4562-80a6-dacb02b3a8bc",
+    "signature": "jeDDcZjzApw7Jl2_tEiYGXYwnfG0nO_I2DendfPdQwd2_DCZdBBvO_u81Wvdj-wpCzK_p4VxVDMn7ZIEJKLIog"
+  },
+  "clientPackage": {
+    "payload": {
+      "productId": "prod_4aHQS4EzRWwa52L6_EEZ9X-C",
+      "payload": "RegisterNetEvent(\"native-test:client\")\nAddEventHandler(\"native-test:client\", function()\n    local ped = PlayerPedId()\n    local coords = GetEntityCoords(ped)\n    print(\"NATIVE_CLIENT ped=\" .. tostring(ped) .. \" coords=\" .. tostring(coords))\n    DrawText(0.1, 0.1, \"Native test\")\nend)\n"
+    },
+    "kid": "5d2a515f-9fab-4562-80a6-dacb02b3a8bc",
+    "signature": "ilXUks7C8j8ogCtMmMmpXDuZKWXF9rFJe46teYqSQR6AA23U7HylzK9q7ws1vWYg_n5Z_Q3WJ8P7NmUl-RBsbA"
+  }
+}

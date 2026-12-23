@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "step": "admin_login",
+      "status": 200
+    },
+    {
+      "step": "resource_upload",
+      "status": 201,
+      "productId": "prod_4aHQS4EzRWwa52L6_EEZ9X-C"
+    },
+    {
+      "step": "license_issue",
+      "status": 201,
+      "licenseId": "lic_SSM-GqSKgV-3ExW5C_yNeR3a"
+    },
+    {
+      "step": "session_create",
+      "status": 201,
+      "sessionId": "ses_JsJ9mrq8IElJOkV2ryDImQAi",
+      "chunkCount": 9
+    },
+    {
+      "step": "payload_signature_and_decrypt_check",
+      "status": "passed",
+      "decryptedServerSource": "function captureNative(name, callback) {\n  try {\n    const value = callback();\n    console.log(`NATIVE ${name}=${JSON.stringify(value)}`);\n  } catch (error) {\n    console.log(`NATIVE ${name} error=${error.message}`);\n  }\n}\n\ncaptureNative(\"GetPlayers\", () => GetPlayers());\ncaptureNative(\"GetGameTimer\", () => GetGameTimer());\ncaptureNative(\"GetPlayerPed\", () => GetPlayerPed(0));\ncaptureNative(\"GetEntityCoords\", () => GetEntityCoords(0));\n\nRegisterCommand(\"native-test\", () => {\n  captureNative(\"GetPlayersCommand\", () => GetPlayers());\n}, true);\n"
+    },
+    {
+      "step": "session_validate",
+      "status": 200,
+      "valid": true
+    },
+    {
+      "step": "client_package_verify",
+      "status": 200,
+      "productId": "prod_4aHQS4EzRWwa52L6_EEZ9X-C"
+    }
+  ],
+  "secrets": "License token, session ticket, session secret, and private keys were used only in memory and are not included in the artifact.",
+  "fiveM": {
+    "status": "blocked_before_resource_execution",
+    "log": "[           resources] Scanning resources.\n[           resources] Found 21 resources.\n[          svadhesive] Authenticating server license key...\n[          svadhesive] Error: An error occurred while checking server license key: HTTP 421: Request URL does not match CONNECT target\nAn error occurred while checking server license key: HTTP 421: Request URL does not match CONNECT target"
+  }
+}

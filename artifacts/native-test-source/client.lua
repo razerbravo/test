@@ -1,0 +1,7 @@
+RegisterNetEvent("native-test:client")
+AddEventHandler("native-test:client", function()
+    local ped = PlayerPedId()
+    local coords = GetEntityCoords(ped)
+    print("NATIVE_CLIENT ped=" .. tostring(ped) .. " coords=" .. tostring(coords))
+    DrawText(0.1, 0.1, "Native test")
+end)
