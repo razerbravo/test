@@ -1,0 +1,10 @@
+node_modules/
+auth.db
+auth.db-shm
+auth.db-wal
+.wrangler/
+.env
+.env.*
+!.env.example
+coverage/
+keys/
